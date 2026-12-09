@@ -4,6 +4,7 @@ from django.template.loader import render_to_string
 
 
 def _pagina_error(request, plantilla, estado, titulo, mensaje):
+    """Renderiza una página de error simple con el código HTTP indicado."""
     # Se renderiza sin RequestContext: así una plantilla de error nunca depende
     # de consultas a la base de datos ni de context processors.
     html = render_to_string(
@@ -13,6 +14,7 @@ def _pagina_error(request, plantilla, estado, titulo, mensaje):
 
 
 def error400(request, exception=None):
+    """Página para solicitudes mal formadas o demasiado grandes."""
     return _pagina_error(
         request,
         "400.html",
@@ -24,6 +26,7 @@ def error400(request, exception=None):
 
 
 def error403(request, exception=None):
+    """Página para acciones sin permiso."""
     return _pagina_error(
         request,
         "403.html",
@@ -34,6 +37,7 @@ def error403(request, exception=None):
 
 
 def error404(request, exception=None):
+    """Página para direcciones inexistentes o contenido no disponible."""
     return _pagina_error(
         request,
         "404.html",
@@ -44,6 +48,7 @@ def error404(request, exception=None):
 
 
 def error500(request):
+    """Página genérica ante un fallo interno, sin detalles técnicos."""
     return _pagina_error(
         request,
         "500.html",

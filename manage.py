@@ -5,6 +5,7 @@ import sys
 
 
 def main():
+    """Ejecuta un comando de Django usando ``birdwatch.settings``."""
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "birdwatch.settings")
     try:
         from django.core.management import execute_from_command_line

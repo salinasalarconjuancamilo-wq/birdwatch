@@ -1,3 +1,9 @@
+"""Rutas principales de BirdWatch.
+
+Concentra la portada, el acceso y la recuperación de contraseña, la
+identificación por canto, el historial, el estado de servicios y la
+administración del carrusel de aves.
+"""
 from django.urls import path
 
 from . import views

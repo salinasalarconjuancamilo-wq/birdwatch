@@ -165,10 +165,13 @@ PREGUNTAS = [
 
 
 class Command(BaseCommand):
+    """Comando ``sembrar_comunidad``: carga contenido de ejemplo idempotente."""
+
     help = "Siembra especies, avistamientos, lugares, secciones, noticias y preguntas de ejemplo (idempotente)."
 
     @transaction.atomic
     def handle(self, *args, **options):
+        """Crea el contenido de demostración dentro de una sola transacción."""
         usuario = get_user_model().objects.filter(is_superuser=True).first()
 
         # 1. Especies del catálogo.

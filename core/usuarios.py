@@ -23,6 +23,7 @@ def normalizar_nombre(valor):
 
 
 def es_nombre_reservado(nombre):
+    """True si el nombre imita a un rol del sistema y no debe permitirse."""
     return normalizar_nombre(nombre) in NOMBRES_RESERVADOS
 
 

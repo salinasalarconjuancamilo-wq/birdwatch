@@ -26,6 +26,7 @@ class Noticia(models.Model):
         return self.titulo
 
     def save(self, *args, **kwargs):
+        """Genera un slug único a partir del título si aún no tiene uno."""
         if not self.slug:
             base = slugify(self.titulo) or "noticia"
             slug = base
@@ -138,6 +139,7 @@ class LugarObservacion(models.Model):
         return f"{self.nombre} — {self.ubicacion}"
 
     def save(self, *args, **kwargs):
+        """Genera un slug único a partir del nombre del parque si falta."""
         if not self.slug:
             base = slugify(self.nombre) or "parque"
             slug = base
@@ -170,6 +172,7 @@ class LugarObservacion(models.Model):
 
     @property
     def tiene_coordenadas(self):
+        """True si el lugar tiene latitud y longitud para el mapa."""
         return self.latitud is not None and self.longitud is not None
 
     def datos_mapa(self):
@@ -237,6 +240,7 @@ class Seccion(models.Model):
 
     @classmethod
     def activas(cls):
+        """Devuelve un diccionario ``clave -> Seccion`` de las activas."""
         return {s.clave: s for s in cls.objects.filter(activa=True)}
 
 

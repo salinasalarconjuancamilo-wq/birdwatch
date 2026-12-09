@@ -12,9 +12,12 @@ ARCHIVO = Path(__file__).resolve().parents[2] / "data" / "aves.json"
 
 
 class Command(BaseCommand):
+    """Comando ``sembrar``: crea usuarios y aves de demostración."""
+
     help = "Crea el superusuario, un usuario de prueba y las aves representativas del municipio."
 
     def handle(self, *args, **options):
+        """Crea o actualiza las cuentas base y carga el catálogo de aves."""
         clave_admin = os.environ.get("BIRDWATCH_ADMIN_PASSWORD", "1234")
         clave_usuario = os.environ.get("BIRDWATCH_USUARIO_PASSWORD", "clave1234")
 

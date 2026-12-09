@@ -16,6 +16,14 @@
         '</svg>'
     );
 
+    /**
+     * Activa un carrusel horizontal con puntos, flechas, teclado y gestos.
+     * @param {string} carruselId id del contenedor con las diapositivas.
+     * @param {string} puntosId id del contenedor de puntos de navegación.
+     * @param {string} anteriorId id del botón «anterior».
+     * @param {string} siguienteId id del botón «siguiente».
+     * @param {string} etiqueta nombre del contenido para las etiquetas ARIA.
+     */
     function iniciarCarrusel(carruselId, puntosId, anteriorId, siguienteId, etiqueta) {
         var carrusel = document.getElementById(carruselId);
         if (!carrusel) return;
@@ -41,6 +49,7 @@
             });
         });
 
+        /** Crea un punto por diapositiva y lo conecta con ``irA``. */
         function crearPuntos() {
             if (!puntos) return;
             diapositivas.forEach(function (_, i) {
@@ -56,6 +65,7 @@
             });
         }
 
+        /** Marca como activo el punto de la diapositiva actual. */
         function pintarPuntos() {
             if (!puntos) return;
             Array.prototype.forEach.call(puntos.children, function (punto, i) {
@@ -64,6 +74,7 @@
             });
         }
 
+        /** Calcula qué diapositiva está visible según el desplazamiento. */
         function indiceVisible() {
             var posicion = carrusel.scrollLeft;
             for (var i = 0; i < diapositivas.length; i++) {
@@ -72,6 +83,7 @@
             return diapositivas.length - 1;
         }
 
+        /** Desplaza el carrusel a la diapositiva indicada (sin salir del rango). */
         function irA(indice) {
             indice = Math.max(0, Math.min(diapositivas.length - 1, indice));
             indiceActual = indice;
@@ -79,15 +91,18 @@
             pintarPuntos();
         }
 
+        /** Pasa a la siguiente diapositiva, volviendo al inicio al final. */
         function avanzar() {
             irA((indiceActual + 1) % diapositivas.length);
         }
 
+        /** Arranca el avance automático si el carrusel no está pausado. */
         function iniciar() {
             if (pausado || document.hidden) return;
             temporizador = window.setInterval(avanzar, INTERVALO);
         }
 
+        /** Cancela el temporizador del avance automático. */
         function detener() {
             if (temporizador !== null) {
                 window.clearInterval(temporizador);
@@ -95,6 +110,7 @@
             }
         }
 
+        /** Reinicia la cuenta atrás tras una interacción del usuario. */
         function reiniciar() {
             detener();
             iniciar();

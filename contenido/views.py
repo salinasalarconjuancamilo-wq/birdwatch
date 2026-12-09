@@ -150,6 +150,7 @@ def _editar(request, formulario, instancia, titulo, volver, mensaje):
 
 @solo_administrador
 def lugar_nuevo(request):
+    """Crea un nuevo lugar de observación desde el panel."""
     return _editar(
         request, LugarForm, None, "Agregar lugar de observación",
         "contenido_admin", "Lugar agregado al mapa.",
@@ -158,6 +159,7 @@ def lugar_nuevo(request):
 
 @solo_administrador
 def lugar_editar(request, pk):
+    """Edita los datos de un lugar de observación existente."""
     lugar = get_object_or_404(LugarObservacion, pk=pk)
     return _editar(
         request, LugarForm, lugar, f"Editar {lugar.nombre}",
@@ -168,6 +170,7 @@ def lugar_editar(request, pk):
 @solo_administrador
 @require_POST
 def lugar_eliminar(request, pk):
+    """Elimina un lugar junto con su portada y las fotos de su carrusel."""
     lugar = get_object_or_404(LugarObservacion, pk=pk)
     nombre = lugar.nombre
     if lugar.portada:
@@ -190,6 +193,7 @@ def lugar_eliminar(request, pk):
 @solo_administrador
 @require_POST
 def lugar_alternar(request, pk):
+    """Muestra u oculta un lugar del sitio sin borrarlo."""
     lugar = get_object_or_404(LugarObservacion, pk=pk)
     lugar.activo = not lugar.activo
     lugar.save(update_fields=["activo"])
@@ -226,6 +230,7 @@ def parque_fotos(request, pk):
 
 @solo_superadmin
 def parque_foto_nueva(request, pk):
+    """Añade una foto al carrusel de un parque."""
     lugar = get_object_or_404(LugarObservacion, pk=pk)
     if request.method == "POST":
         formulario = FotoParqueForm(request.POST, request.FILES)
@@ -253,6 +258,7 @@ def parque_foto_nueva(request, pk):
 
 @solo_superadmin
 def parque_foto_editar(request, pk, foto_pk):
+    """Edita el título, la descripción o la imagen de una foto del carrusel."""
     lugar = get_object_or_404(LugarObservacion, pk=pk)
     foto = get_object_or_404(FotoParque, pk=foto_pk, lugar=lugar)
     if request.method == "POST":
@@ -278,6 +284,7 @@ def parque_foto_editar(request, pk, foto_pk):
 @solo_superadmin
 @require_POST
 def parque_foto_eliminar(request, pk, foto_pk):
+    """Elimina una foto del carrusel y su archivo del almacenamiento."""
     lugar = get_object_or_404(LugarObservacion, pk=pk)
     foto = get_object_or_404(FotoParque, pk=foto_pk, lugar=lugar)
     if foto.imagen:
@@ -290,6 +297,7 @@ def parque_foto_eliminar(request, pk, foto_pk):
 @solo_superadmin
 @require_POST
 def parque_foto_alternar(request, pk, foto_pk):
+    """Muestra u oculta una foto del carrusel del parque."""
     lugar = get_object_or_404(LugarObservacion, pk=pk)
     foto = get_object_or_404(FotoParque, pk=foto_pk, lugar=lugar)
     foto.activa = not foto.activa
@@ -302,6 +310,7 @@ def parque_foto_alternar(request, pk, foto_pk):
 @solo_superadmin
 @require_POST
 def parque_foto_mover(request, pk, foto_pk):
+    """Sube o baja una foto una posición dentro del carrusel."""
     lugar = get_object_or_404(LugarObservacion, pk=pk)
     foto = get_object_or_404(FotoParque, pk=foto_pk, lugar=lugar)
     direccion = request.POST.get("direccion")
@@ -326,6 +335,7 @@ def parque_foto_mover(request, pk, foto_pk):
 
 @solo_administrador
 def seccion_nueva(request):
+    """Crea una sección del sitio (inicialmente puede quedar inactiva)."""
     return _editar(
         request, SeccionForm, None, "Agregar sección",
         "contenido_admin", "Sección creada. Puedes activarla cuando esté lista.",
@@ -334,6 +344,7 @@ def seccion_nueva(request):
 
 @solo_administrador
 def seccion_editar(request, pk):
+    """Edita el nombre y la descripción de una sección."""
     seccion = get_object_or_404(Seccion, pk=pk)
     return _editar(
         request, SeccionForm, seccion, f"Editar sección «{seccion.nombre}»",
@@ -344,6 +355,7 @@ def seccion_editar(request, pk):
 @solo_administrador
 @require_POST
 def seccion_eliminar(request, pk):
+    """Elimina una sección del sitio."""
     seccion = get_object_or_404(Seccion, pk=pk)
     nombre = seccion.nombre
     seccion.delete()
@@ -354,6 +366,7 @@ def seccion_eliminar(request, pk):
 @solo_administrador
 @require_POST
 def seccion_alternar(request, pk):
+    """Activa o desactiva una sección del sitio."""
     seccion = get_object_or_404(Seccion, pk=pk)
     seccion.activa = not seccion.activa
     seccion.save(update_fields=["activa"])
@@ -363,6 +376,7 @@ def seccion_alternar(request, pk):
 
 @solo_administrador
 def noticia_nueva(request):
+    """Publica una noticia nueva desde el panel de contenido."""
     return _editar(
         request, NoticiaPanelForm, None, "Agregar noticia",
         "contenido_admin", "Noticia guardada.",
@@ -371,6 +385,7 @@ def noticia_nueva(request):
 
 @solo_administrador
 def noticia_editar(request, pk):
+    """Edita una noticia existente."""
     noticia = get_object_or_404(Noticia, pk=pk)
     return _editar(
         request, NoticiaPanelForm, noticia, f"Editar noticia «{noticia.titulo}»",
@@ -381,6 +396,7 @@ def noticia_editar(request, pk):
 @solo_administrador
 @require_POST
 def noticia_eliminar(request, pk):
+    """Elimina una noticia."""
     noticia = get_object_or_404(Noticia, pk=pk)
     titulo = noticia.titulo
     noticia.delete()
@@ -391,6 +407,7 @@ def noticia_eliminar(request, pk):
 @solo_administrador
 @require_POST
 def noticia_alternar(request, pk):
+    """Publica o despublica una noticia sin borrarla."""
     noticia = get_object_or_404(Noticia, pk=pk)
     noticia.publicada = not noticia.publicada
     noticia.save(update_fields=["publicada"])

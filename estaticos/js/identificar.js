@@ -63,16 +63,19 @@
 
     /* ---------------- Utilidades de interfaz ---------------- */
 
+    /** Muestra un mensaje de error en el aviso superior. */
     function mostrarError(texto) {
         avisoError.textContent = texto;
         avisoError.classList.remove('oculto');
     }
 
+    /** Oculta y vacía el aviso de error. */
     function limpiarError() {
         avisoError.classList.add('oculto');
         avisoError.textContent = '';
     }
 
+    /** Crea las barras vacías del medidor de nivel del micrófono. */
     function crearBarras() {
         if (!nivel) return;
         for (var i = 0; i < BARRAS; i++) {
@@ -82,6 +85,7 @@
         }
     }
 
+    /** Dibuja una altura aleatoria por barra, proporcional al nivel actual. */
     function pintarNivel() {
         var altura = Math.max(0.04, Math.min(1, nivelActual));
         for (var i = 0; i < barras.length; i++) {
@@ -91,6 +95,7 @@
         }
     }
 
+    /** Convierte segundos a texto ``m:ss`` limitado a la duración máxima. */
     function formatearTiempo(segundos) {
         var s = Math.min(DURACION_MAXIMA, Math.floor(segundos));
         var minutos = Math.floor(s / 60);
@@ -100,6 +105,7 @@
 
     /* ---------------- Captura de audio ---------------- */
 
+    /** Acumula un bloque de muestras y actualiza el nivel con su RMS. */
     function recibirMuestras(datos) {
         if (estado !== 'grabando') return;
         acumulado.push(datos);
@@ -112,6 +118,7 @@
         pintarNivel();
     }
 
+    /** Alternativa para navegadores sin AudioWorklet (ScriptProcessor). */
     function montarNodoAntiguo(fuente) {
         nodo = contexto.createScriptProcessor(4096, 1, 1);
         nodo.onaudioprocess = function (evento) {
@@ -121,6 +128,7 @@
         nodo.connect(contexto.destination);
     }
 
+    /** Conecta el micrófono al capturador (AudioWorklet o ScriptProcessor). */
     function montarNodo() {
         var fuente = contexto.createMediaStreamSource(flujo);
         if (contexto.audioWorklet) {
@@ -145,6 +153,7 @@
         return Promise.resolve();
     }
 
+    /** Traduce un error de ``getUserMedia`` a un mensaje comprensible. */
     function mensajePermiso(error) {
         var nombre = error && error.name;
         if (nombre === 'NotAllowedError' || nombre === 'PermissionDeniedError') {
@@ -159,6 +168,7 @@
         return 'No fue posible acceder al micrófono: ' + (error && error.message ? error.message : 'error desconocido');
     }
 
+    /** Pide permiso al micrófono, crea el AudioContext y empieza a grabar. */
     function grabar() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
             mostrarError('Tu navegador no permite usar el micrófono. Prueba con Chrome, Edge o Firefox actualizados.');
@@ -191,6 +201,7 @@
         });
     }
 
+    /** Reinicia los contadores, pinta el cronómetro y arranca la captura. */
     function comenzarGrabacion() {
         estado = 'grabando';
         acumulado = [];
@@ -211,6 +222,7 @@
 
     /* ---------------- Detener y analizar ---------------- */
 
+    /** Detiene el micrófono, construye el WAV y lo envía a analizar. */
     function detenerYAnalizar() {
         if (estado !== 'grabando') return;
         estado = 'analizando';
@@ -286,7 +298,11 @@
             });
     }
 
-    /* Cambia la frecuencia de muestreo a 48 kHz si el micrófono dio otra. */
+    /**
+     * Cambia la frecuencia de muestreo a 48 kHz si el micrófono dio otra.
+     * Usa un ``OfflineAudioContext``; si no está disponible, devuelve el audio
+     * original para no bloquear el análisis.
+     */
     function remuestrear(muestras, frecuenciaOrigen, frecuenciaDestino) {
         if (frecuenciaOrigen === frecuenciaDestino || typeof OfflineAudioContext === 'undefined') {
             return Promise.resolve(muestras);
@@ -308,12 +324,16 @@
         }
     }
 
-    /* Construye un archivo WAV (PCM 16 bits, mono) a partir de las muestras. */
+    /**
+     * Construye un archivo WAV (PCM 16 bits, mono) a partir de las muestras.
+     * Escribe la cabecera RIFF/WAVE y convierte cada muestra Float32 a int16.
+     */
     function construirWav(muestras, frecuencia) {
         var longitudDatos = muestras.length * 2;
         var buffer = new ArrayBuffer(44 + longitudDatos);
         var vista = new DataView(buffer);
 
+        /** Escribe una cadena ASCII en la cabecera del WAV. */
         function texto(desplazamiento, cadena) {
             for (var i = 0; i < cadena.length; i++) {
                 vista.setUint8(desplazamiento + i, cadena.charCodeAt(i));
@@ -334,6 +354,8 @@
         texto(36, 'data');
         vista.setUint32(40, longitudDatos, true);
 
+        // Las muestras Float32 (-1 a 1) se recortan y se convierten a PCM
+        // entero de 16 bits; el navegador las envía en orden little-endian.
         var desplazamiento = 44;
         for (var i = 0; i < muestras.length; i++, desplazamiento += 2) {
             var muestra = Math.max(-1, Math.min(1, muestras[i]));
@@ -342,6 +364,7 @@
         return new Blob([vista], { type: 'audio/wav' });
     }
 
+    /** Envía el WAV a ``/analizar/`` mediante ``multipart/form-data``. */
     function analizar(wav) {
         var datos = new FormData();
         datos.append('audio', wav, 'grabacion-birdwatch.wav');
@@ -350,6 +373,7 @@
 
     /* ---------------- Presentación de resultados ---------------- */
 
+    /** Crea las tarjetas de resultados con especie, confianza y tipo de sonido. */
     function pintarResultados(lista) {
         resultados.innerHTML = '';
         if (!lista.length) {
@@ -402,6 +426,7 @@
         });
     }
 
+    /** Pide las últimas detecciones del usuario y las lista con su fecha. */
     function cargarHistorial() {
         return fetch('/historial/')
             .then(function (respuesta) { return respuesta.json(); })

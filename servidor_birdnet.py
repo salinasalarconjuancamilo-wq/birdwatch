@@ -298,6 +298,7 @@ def analizar():
 
 
 def main():
+<<<<<<< HEAD
     """Punto de entrada del servidor HTTP de BirdNET.
 
     Lee los argumentos de línea de comandos, configura la carpeta opcional de
@@ -309,6 +310,9 @@ def main():
         --spath: carpeta donde conservar grabaciones recibidas cuando
             ``meta.save`` es verdadero.
     """
+=======
+    """Lee los argumentos de línea de comandos y arranca el servidor HTTP."""
+>>>>>>> f0b3807ad0a37657a0aab7ef8421aefca747c06e
     global CARPETA_GUARDADO
 
     analizador = argparse.ArgumentParser(description="Servidor BirdNET para BirdWatch")

@@ -36,9 +36,12 @@ def _puerto_abierto(host, puerto, tiempo=0.4):
 
 
 class Command(RunserverCommand):
+    """Extiende ``runserver`` para arrancar y detener BirdNET automáticamente."""
+
     help = "Inicia Django y, si hace falta, el analizador BirdNET (puerto 8080)."
 
     def add_arguments(self, parser):
+        """Añade la opción ``--sin-birdnet`` a los argumentos de Django."""
         super().add_arguments(parser)
         parser.add_argument(
             "--sin-birdnet",
@@ -47,6 +50,7 @@ class Command(RunserverCommand):
         )
 
     def handle(self, *args, **options):
+        """Arranca BirdNET (si hace falta), inicia Django y lo apaga al salir."""
         self.sin_birdnet = (
             options.pop("sin_birdnet", False)
             or os.environ.get("BIRDWATCH_SIN_BIRDNET", "") == "1"
@@ -78,6 +82,7 @@ class Command(RunserverCommand):
     # ------------------------------------------------------------- BirdNET
 
     def _iniciar_birdnet(self):
+        """Lanza ``servidor_birdnet.py`` en segundo plano si el puerto está libre."""
         if self.sin_birdnet:
             self.stdout.write("BirdNET desactivado (--sin-birdnet).")
             return
@@ -110,6 +115,8 @@ class Command(RunserverCommand):
             "--port", str(PUERTO_BIRDNET),
             "--spath", str(carpeta_subidas),
         ]
+        # Se lanza con el mismo intérprete del entorno virtual y sin ventana
+        # propia; su salida se vuelca al registro para no ensuciar la consola.
         try:
             self._proceso_birdnet = subprocess.Popen(
                 comando,
@@ -133,6 +140,7 @@ class Command(RunserverCommand):
         self.stdout.write(f"  Registro: {ruta_registro}")
 
     def _detener_birdnet(self):
+        """Termina el proceso de BirdNET y cierra su archivo de registro."""
         if self._proceso_birdnet and self._proceso_birdnet.poll() is None:
             self._proceso_birdnet.terminate()
             try:

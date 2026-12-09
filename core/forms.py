@@ -75,6 +75,7 @@ def validar_correo_publico(correo):
 
 
 def _carpeta_fotos():
+    """Devuelve (y crea si hace falta) la carpeta de fotos del carrusel."""
     carpeta = Path(settings.BASE_DIR) / "estaticos" / "img" / "aves"
     carpeta.mkdir(parents=True, exist_ok=True)
     return carpeta
@@ -151,18 +152,21 @@ class AveForm(forms.ModelForm):
         }
 
     def clean_foto(self):
+        """Rechaza fotos que superen el límite de 10 MB."""
         foto = self.cleaned_data.get("foto")
         if foto and foto.size > TAMANO_MAXIMO_FOTO:
             raise forms.ValidationError("La foto no puede pesar más de 10 MB.")
         return foto
 
     def clean(self):
+        """Exige una foto al crear un ave nueva del carrusel."""
         datos = super().clean()
         if not self.instance.pk and not datos.get("foto"):
             self.add_error("foto", "Sube una foto para el carrusel.")
         return datos
 
     def save(self, commit=True):
+        """Guarda la foto optimizada y luego el ave del carrusel."""
         ave = super().save(commit=False)
         foto = self.cleaned_data.get("foto")
         if foto:
@@ -198,6 +202,7 @@ class IngresoForm(forms.Form):
     siguiente = forms.CharField(required=False, widget=forms.HiddenInput())
 
     def clean_correo(self):
+        """Admite un correo válido o un nombre de usuario antiguo sin @."""
         valor = self.cleaned_data["correo"].strip()
         if "@" in valor:
             try:
@@ -268,10 +273,12 @@ class RegistroForm(forms.Form):
     )
 
     def clean_nombre(self):
+        """Valida el nombre y rechaza los reservados por el sistema."""
         # isalpha() acepta letras con acentos y ñ; se permiten espacios entre palabras.
         return validar_nombre(self.cleaned_data["nombre"])
 
     def clean_correo(self):
+        """Valida el correo público y evita cuentas duplicadas."""
         correo = validar_correo_publico(self.cleaned_data["correo"])
         usuarios = get_user_model().objects
         if usuarios.filter(email__iexact=correo).exists() or usuarios.filter(username__iexact=correo).exists():
@@ -281,6 +288,7 @@ class RegistroForm(forms.Form):
         return correo
 
     def clean(self):
+        """Comprueba que las claves coincidan y cumplan los validadores."""
         datos = super().clean()
         clave = datos.get("contrasena1")
         if clave and clave != datos.get("contrasena2"):
@@ -347,6 +355,7 @@ class CuentaForm(forms.Form):
     )
 
     def __init__(self, *args, usuario=None, **kwargs):
+        """Precarga el nombre y el correo del usuario que edita su cuenta."""
         super().__init__(*args, **kwargs)
         self.usuario = usuario
         if usuario is not None:
@@ -354,9 +363,11 @@ class CuentaForm(forms.Form):
             self.fields["correo"].initial = usuario.email
 
     def clean_nombre(self):
+        """Valida el nombre con las mismas reglas que el registro."""
         return validar_nombre(self.cleaned_data["nombre"])
 
     def clean_correo(self):
+        """Valida el correo sin contar la propia cuenta como duplicada."""
         correo = self.cleaned_data["correo"].strip().lower()
         if len(correo) > 150:
             raise ValidationError("El correo electrónico es demasiado largo.")
@@ -372,6 +383,7 @@ class CuentaForm(forms.Form):
         return correo
 
     def clean(self):
+        """Exige la contraseña actual antes de cambiar los datos de la cuenta."""
         datos = super().clean()
         clave = datos.get("contrasena_actual")
         if self.usuario is not None and clave and not self.usuario.check_password(clave):
@@ -379,6 +391,7 @@ class CuentaForm(forms.Form):
         return datos
 
     def save(self):
+        """Actualiza nombre, username y correo del usuario."""
         self.usuario.first_name = self.cleaned_data["nombre"]
         self.usuario.username = username_desde_nombre(
             self.cleaned_data["nombre"], excluir_pk=self.usuario.pk
@@ -409,6 +422,7 @@ class VerificarCodigoForm(forms.Form):
     )
 
     def clean_codigo(self):
+        """Comprueba que el código tenga exactamente 6 dígitos."""
         codigo = self.cleaned_data["codigo"].strip()
         if not codigo.isdigit():
             raise ValidationError("El código debe tener 6 dígitos.")
@@ -452,6 +466,7 @@ class NuevaClaveForm(forms.Form):
     )
 
     def clean(self):
+        """Valida la nueva contraseña y su confirmación."""
         datos = super().clean()
         clave = datos.get("contrasena1")
         if clave and clave != datos.get("contrasena2"):

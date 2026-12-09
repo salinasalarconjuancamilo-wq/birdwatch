@@ -85,6 +85,7 @@ class LugarForm(forms.ModelForm):
         }
 
     def save(self, commit=True):
+        """Optimiza la portada subida antes de guardar el lugar."""
         lugar = super().save(commit=False)
         if "portada" in self.files and self.files.get("portada"):
             lugar.portada = optimizar_foto(self.files["portada"])
@@ -111,18 +112,21 @@ class FotoParqueForm(forms.ModelForm):
         }
 
     def clean_imagen(self):
+        """Rechaza imágenes que superen el límite de 10 MB."""
         imagen = self.cleaned_data.get("imagen")
         if imagen and getattr(imagen, "size", 0) > 10 * 1024 * 1024:
             raise forms.ValidationError("La foto no puede pesar más de 10 MB.")
         return imagen
 
     def clean(self):
+        """Exige una imagen al crear una foto nueva del carrusel."""
         datos = super().clean()
         if not self.instance.pk and not datos.get("imagen"):
             self.add_error("imagen", "Sube una foto para el carrusel del parque.")
         return datos
 
     def save(self, commit=True):
+        """Optimiza la imagen subida antes de guardar la foto."""
         foto = super().save(commit=False)
         if "imagen" in self.files and self.files.get("imagen"):
             foto.imagen = optimizar_foto(self.files["imagen"])

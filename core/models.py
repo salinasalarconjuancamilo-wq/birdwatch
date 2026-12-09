@@ -1,3 +1,8 @@
+"""Modelos del núcleo de BirdWatch.
+
+Guarda las detecciones hechas por BirdNET, los códigos temporales de
+recuperación de contraseña y el control de intentos fallidos de acceso.
+"""
 from datetime import timedelta
 
 from django.conf import settings
@@ -57,6 +62,7 @@ class CodigoRecuperacion(models.Model):
         return f"Código para {self.usuario}"
 
     def vigente(self):
+        """Indica si el código aún no se usó y no ha superado su tiempo de vida."""
         minutos = getattr(settings, "CODIGO_RECUPERACION_MINUTOS", 15)
         return self.usado_en is None and (timezone.now() - self.creado_en).total_seconds() < minutos * 60
 
@@ -89,6 +95,7 @@ class ControlAcceso(models.Model):
         return f"Acceso de {self.usuario}"
 
     def esta_bloqueado(self):
+        """True mientras la fecha de desbloqueo siga en el futuro."""
         return bool(self.bloqueado_hasta and self.bloqueado_hasta > timezone.now())
 
     @classmethod

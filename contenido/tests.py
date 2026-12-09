@@ -7,7 +7,10 @@ from .models import FotoParque, LugarObservacion
 
 
 class EliminarParqueTests(TestCase):
+    """Verifica los permisos y botones para eliminar parques del carrusel."""
+
     def setUp(self):
+        """Crea un superusuario y un parque de prueba."""
         self.superusuario = get_user_model().objects.create_superuser(
             username="admin-carrusel",
             email="admin@example.com",
