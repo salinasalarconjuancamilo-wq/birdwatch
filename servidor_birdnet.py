@@ -232,6 +232,7 @@ def analizar():
 
 
 def main():
+    """Lee los argumentos de línea de comandos y arranca el servidor HTTP."""
     global CARPETA_GUARDADO
 
     analizador = argparse.ArgumentParser(description="Servidor BirdNET para BirdWatch")

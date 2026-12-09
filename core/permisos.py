@@ -32,6 +32,7 @@ def solo_usuario(vista):
 
     @wraps(vista)
     def envoltura(request, *args, **kwargs):
+        """Comprueba la sesión y delega en la vista original."""
         if not request.user.is_authenticated:
             return _redirigir_a_login(request)
         return vista(request, *args, **kwargs)
@@ -44,6 +45,7 @@ def solo_administrador(vista):
 
     @wraps(vista)
     def envoltura(request, *args, **kwargs):
+        """Exige sesión y rol de administrador antes de continuar."""
         if not request.user.is_authenticated:
             return _redirigir_a_login(request)
         if not es_administrador(request.user):
@@ -59,6 +61,7 @@ def solo_superadmin(vista):
 
     @wraps(vista)
     def envoltura(request, *args, **kwargs):
+        """Permite solo al superusuario modificar el carrusel."""
         if not request.user.is_authenticated:
             return _redirigir_a_login(request)
         if not request.user.is_superuser:

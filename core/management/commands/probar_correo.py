@@ -13,15 +13,19 @@ from django.core.management.base import BaseCommand, CommandError
 
 
 class Command(BaseCommand):
+    """Comando ``probar_correo``: verifica el envío con la configuración actual."""
+
     help = "Envía un correo de prueba con la configuración SMTP actual."
 
     def add_arguments(self, parser):
+        """Exige el correo de destino como argumento posicional."""
         parser.add_argument(
             "destinatario",
             help="Correo electrónico que recibirá la prueba.",
         )
 
     def handle(self, *args, **options):
+        """Muestra el backend activo y envía el mensaje de prueba."""
         destino = options["destinatario"]
 
         self.stdout.write(f"Backend:   {settings.EMAIL_BACKEND}")

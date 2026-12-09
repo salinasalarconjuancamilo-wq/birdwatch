@@ -28,6 +28,7 @@
         return;
     }
 
+    /** Escapa texto antes de insertarlo como HTML en un popup de Leaflet. */
     function escapar(texto) {
         return String(texto || "").replace(/[&<>"']/g, function (caracter) {
             return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[caracter];
@@ -59,6 +60,7 @@
     var urlEsri = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
     var urlOsm = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
 
+    /** Crea la capa de teselas principal (Esri) o la de respaldo (OSM). */
     function crearCapa(respaldo) {
         var opciones = {
             minZoom: ZOOM_MINIMO,
@@ -79,6 +81,7 @@
     var usandoRespaldo = false;
     var aviso = null;
 
+    /** Muestra un aviso flotante sobre el mapa. */
     function mostrarAviso(texto) {
         if (!aviso) {
             aviso = document.createElement("div");
@@ -89,6 +92,7 @@
         aviso.textContent = texto;
     }
 
+    /** Quita el aviso flotante del mapa. */
     function ocultarAviso() {
         if (aviso && aviso.parentNode) {
             aviso.parentNode.removeChild(aviso);
@@ -96,6 +100,7 @@
         aviso = null;
     }
 
+    /** Redacta el resumen de lugares dibujados y pendientes de ubicación. */
     function textoEstado() {
         var sinCoordenadas = lugares.length - dibujables.length;
         var mensaje = dibujables.length
@@ -107,12 +112,14 @@
         return mensaje;
     }
 
+    /** Escribe el estado del mapa, opcionalmente con un detalle adicional. */
     function actualizarEstado(extra) {
         if (estado) {
             estado.textContent = textoEstado() + (extra || "");
         }
     }
 
+    /** Cambia a OpenStreetMap cuando el proveedor principal falla. */
     function activarRespaldo() {
         if (usandoRespaldo) { return; }
         usandoRespaldo = true;

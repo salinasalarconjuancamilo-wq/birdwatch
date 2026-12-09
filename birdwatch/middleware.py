@@ -13,9 +13,11 @@ class LimiteCargaMiddleware:
     """
 
     def __init__(self, get_response):
+        """Guarda la función que produce la respuesta normal de Django."""
         self.get_response = get_response
 
     def __call__(self, request):
+        """Ejecuta la vista y convierte ``RequestDataTooBig`` en un 400."""
         try:
             return self.get_response(request)
         except RequestDataTooBig:

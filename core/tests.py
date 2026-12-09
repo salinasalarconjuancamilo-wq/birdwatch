@@ -10,7 +10,10 @@ from .models import CodigoRecuperacion, ControlAcceso
 
 
 class BloqueoAccesoTests(TestCase):
+    """Prueba el bloqueo temporal tras varios intentos fallidos."""
+
     def setUp(self):
+        """Crea un usuario de prueba para los intentos de acceso."""
         self.usuario = get_user_model().objects.create_user(
             username="prueba",
             first_name="Prueba",
@@ -64,6 +67,8 @@ class BloqueoAccesoTests(TestCase):
 
 
 class CuentaTests(TestCase):
+    """Comprueba el registro y la edición de la cuenta del usuario."""
+
     def setUp(self):
         self.usuario = get_user_model().objects.create_user(
             username="maria-jose",

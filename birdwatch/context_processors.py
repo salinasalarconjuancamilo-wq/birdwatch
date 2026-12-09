@@ -5,6 +5,7 @@ from contenido.models import secciones_activas
 
 
 def datos_sitio(request):
+    """Inyecta el nombre del parque, la frase y las redes en cada plantilla."""
     activas = secciones_activas()
     return {
         "frase_inspiradora": getattr(settings, "FRASE_INSPIRADORA", ""),

@@ -88,6 +88,7 @@ class AvistamientoForm(forms.ModelForm):
         }
 
     def clean(self):
+        """Valida que latitud y longitud vayan juntas y dentro de la cobertura."""
         cleaned = super().clean()
         latitud = cleaned.get("latitud")
         longitud = cleaned.get("longitud")
@@ -134,6 +135,7 @@ class ComentarioForm(forms.ModelForm):
         fields = ["texto"]
 
     def clean_texto(self):
+        """Rechaza comentarios vacíos o compuestos solo por espacios."""
         texto = self.cleaned_data.get("texto", "").strip()
         if not texto:
             raise forms.ValidationError("Escribe un comentario antes de publicar.")

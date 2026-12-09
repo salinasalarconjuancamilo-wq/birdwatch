@@ -31,9 +31,12 @@ No se pudo conectar a PostgreSQL con la configuración actual.
 
 
 class Command(BaseCommand):
+    """Comando ``preparar``: migra la base y siembra los datos iniciales."""
+
     help = "Crea las tablas en PostgreSQL y carga los datos iniciales de BirdWatch."
 
     def add_arguments(self, parser):
+        """Añade la opción ``--sin-datos`` (solo migraciones)."""
         parser.add_argument(
             "--sin-datos",
             action="store_true",
@@ -41,6 +44,7 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        """Comprueba PostgreSQL, aplica migraciones y carga los datos."""
         motor = connection.settings_dict["ENGINE"].rsplit(".", 1)[-1]
         base = connection.settings_dict["NAME"]
         self.stdout.write(f"Base de datos: {motor} · {base}")

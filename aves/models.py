@@ -102,6 +102,7 @@ class Avistamiento(models.Model):
 
     @property
     def tiene_coordenadas(self):
+        """True si el avistamiento puede dibujarse en el mapa."""
         return self.latitud is not None and self.longitud is not None
 
 

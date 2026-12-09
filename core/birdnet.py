@@ -208,6 +208,8 @@ def analizar_audio(datos_wav, nombre="grabacion.wav"):
     else:
         resultados = datos
 
+    # Se descartan las clases que no son aves (voces, ruido, motores...) aunque
+    # BirdNET les asigne una confianza alta; el umbral por sí solo no basta.
     return [
         deteccion
         for deteccion in (

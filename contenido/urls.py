@@ -1,3 +1,8 @@
+"""Rutas públicas del contenido y del panel de administración.
+
+Incluye las páginas de parques, noticias, ayuda, contacto y conducta, además
+de todas las acciones de gestión de contenido (solo administradores).
+"""
 from django.urls import path
 
 from . import views

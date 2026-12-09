@@ -4,6 +4,7 @@
 
 var NOMBRE_CACHE = 'birdwatch-estaticos-v6';
 
+/* Instalación: precarga los estáticos básicos en la caché de la versión. */
 self.addEventListener('install', function (evento) {
     evento.waitUntil(
         caches.open(NOMBRE_CACHE)
@@ -23,6 +24,7 @@ self.addEventListener('install', function (evento) {
     );
 });
 
+/* Activación: borra las cachés de versiones anteriores. */
 self.addEventListener('activate', function (evento) {
     evento.waitUntil(
         caches.keys()
@@ -39,6 +41,7 @@ self.addEventListener('activate', function (evento) {
     );
 });
 
+/* Peticiones: solo los GET de /estaticos/ usan caché; el resto va a la red. */
 self.addEventListener('fetch', function (evento) {
     var peticion = evento.request;
 

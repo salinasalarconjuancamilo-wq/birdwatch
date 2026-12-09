@@ -15,6 +15,7 @@
     }
 
     // Lee una cookie del documento (para el token CSRF de Django).
+    /** Lee una cookie del documento; devuelve ``null`` si no existe. */
     function obtenerCookie(nombre) {
         if (!document.cookie) return null;
         var partes = document.cookie.split(';');
@@ -26,6 +27,7 @@
     }
 
     // fetch con el encabezado X-CSRFToken en peticiones que lo necesitan.
+    /** ``fetch`` que añade el token CSRF en métodos que lo necesitan. */
     function enviar(url, opciones) {
         opciones = opciones || {};
         var metodo = (opciones.method || 'GET').toUpperCase();
@@ -38,6 +40,7 @@
     }
 
     // Formatea una fecha ISO en español de Colombia.
+    /** Formatea una fecha ISO en español de Colombia; si falla, la deja igual. */
     function formatearFecha(iso) {
         try {
             return new Date(iso).toLocaleString('es-CO', {

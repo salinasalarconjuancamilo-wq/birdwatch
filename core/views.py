@@ -1,3 +1,9 @@
+"""Vistas del núcleo: portada, acceso, identificación y carrusel.
+
+Incluye el flujo completo de autenticación (ingreso, registro, recuperación
+de contraseña y bloqueo por intentos), los endpoints que hablan con BirdNET
+y la administración del carrusel de aves de la portada.
+"""
 from pathlib import Path
 
 from django.conf import settings
@@ -164,6 +170,7 @@ def carrusel_mover(request, pk):
 
 
 def _siguiente_seguro(request, form):
+    """Devuelve solo destinos internos tras el login (evita redirecciones externas)."""
     destino = (form.cleaned_data.get("siguiente") or request.GET.get("siguiente") or "").strip()
     return destino if destino.startswith("/") and not destino.startswith("//") else ""
 
@@ -407,6 +414,7 @@ def recuperar_nueva_clave(request):
 
 
 def salir(request):
+    """Cierra la sesión del usuario y vuelve a la portada."""
     logout(request)
     messages.info(request, "Sesión cerrada correctamente.")
     return redirect("inicio")

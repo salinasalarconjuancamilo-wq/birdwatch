@@ -42,6 +42,7 @@ def _consulta_visible(request):
 
 
 def _puede_ver(request, avistamiento):
+    """True si el visitante puede ver un avistamiento aún no aprobado."""
     if avistamiento.aprobado or es_administrador(request.user):
         return True
     return request.user.is_authenticated and avistamiento.usuario_id == request.user.id

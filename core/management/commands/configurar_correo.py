@@ -62,9 +62,12 @@ def guardar_env(ruta: Path, valores: dict[str, str]) -> None:
 
 
 class Command(BaseCommand):
+    """Comando ``configurar_correo``: asiste la configuración SMTP."""
+
     help = "Configura el correo SMTP paso a paso y envÃ­a un correo de prueba."
 
     def add_arguments(self, parser):
+        """Añade las opciones para configurar el correo sin preguntas."""
         parser.add_argument(
             "--proveedor",
             choices=["gmail", "outlook", "otro"],
@@ -80,6 +83,7 @@ class Command(BaseCommand):
 
     # ---------------------------------------------------------------- ayudas
     def _preguntar(self, texto: str, defecto: str = "") -> str:
+        """Pide un dato por consola y devuelve el valor por defecto si está vacío."""
         try:
             valor = input(texto).strip()
         except EOFError as error:
@@ -89,6 +93,7 @@ class Command(BaseCommand):
         return valor or defecto
 
     def _elegir_proveedor(self) -> dict:
+        """Pregunta el proveedor y devuelve su host, puerto y modo TLS."""
         self.stdout.write("Â¿Desde quÃ© proveedor vas a enviar?")
         self.stdout.write("  1) Gmail")
         self.stdout.write("  2) Outlook / Hotmail")
@@ -165,6 +170,7 @@ class Command(BaseCommand):
 
     # ------------------------------------------------------------------ main
     def handle(self, *args, **options):
+        """Recoge los datos, prueba el envío y guarda ``.env`` si funciona."""
         datos = None
         if options.get("proveedor"):
             clave = options["proveedor"]
