@@ -116,33 +116,43 @@ TEMPLATES = [
 WSGI_APPLICATION = "birdwatch.wsgi.application"
 
 # ------------------------------------------------------------------ Base de datos
-# BirdWatch funciona ÚNICAMENTE con PostgreSQL. No hay modo SQLite.
-# Por defecto apunta al PostgreSQL local del equipo (servicio del sistema,
-# puerto 5432). Se puede sobreescribir con la variable de entorno DATABASE_URL:
-#   set DATABASE_URL=postgres://usuario:clave@servidor:5432/basedatos
-DATABASE_URL = os.environ.get(
-    "DATABASE_URL", "postgres://birdwatch:birdwatch@localhost:5432/birdwatch"
-).strip()
-
-_u = urlparse(DATABASE_URL)
-if _u.scheme not in {"postgres", "postgresql"}:
-    raise ImproperlyConfigured(
-        "DATABASE_URL debe ser una URL de PostgreSQL, por ejemplo "
-        "postgres://usuario:clave@localhost:5432/birdwatch. "
-        f"Valor recibido: {DATABASE_URL!r}"
-    )
-
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": unquote(_u.path.lstrip("/")) or "birdwatch",
-        "USER": unquote(_u.username or "") or "birdwatch",
-        "PASSWORD": unquote(_u.password or ""),
-        "HOST": _u.hostname or "localhost",
-        "PORT": _u.port or 5432,
-        "CONN_MAX_AGE": 60,
+# BirdWatch funciona ÚNICAMENTE con PostgreSQL por defecto.
+# Para desarrollo local sin PostgreSQL configurado, se puede usar SQLite con:
+#   set DB_ENGINE=sqlite
+if os.environ.get("DB_ENGINE", "").strip().lower() == "sqlite":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
     }
-}
+else:
+    # Por defecto apunta al PostgreSQL local del equipo (servicio del sistema,
+    # puerto 5432). Se puede sobreescribir con la variable de entorno DATABASE_URL:
+    #   set DATABASE_URL=postgres://usuario:clave@servidor:5432/basedatos
+    DATABASE_URL = os.environ.get(
+        "DATABASE_URL", "postgres://birdwatch:birdwatch@localhost:5432/birdwatch"
+    ).strip()
+
+    _u = urlparse(DATABASE_URL)
+    if _u.scheme not in {"postgres", "postgresql"}:
+        raise ImproperlyConfigured(
+            "DATABASE_URL debe ser una URL de PostgreSQL, por ejemplo "
+            "postgres://usuario:clave@localhost:5432/birdwatch. "
+            f"Valor recibido: {DATABASE_URL!r}"
+        )
+
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": unquote(_u.path.lstrip("/")) or "birdwatch",
+            "USER": unquote(_u.username or "") or "birdwatch",
+            "PASSWORD": unquote(_u.password or ""),
+            "HOST": _u.hostname or "localhost",
+            "PORT": _u.port or 5432,
+            "CONN_MAX_AGE": 60,
+        }
+    }
 
 # ------------------------------------------------------------------ Autenticación
 LOGIN_URL = "/entrar/"

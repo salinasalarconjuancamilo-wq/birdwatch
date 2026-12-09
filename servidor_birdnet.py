@@ -1,7 +1,10 @@
-"""Servidor HTTP de análisis BirdNET para BirdWatch.
+"""Servidor HTTP en Bottle para análisis acústico con BirdNET (BirdWatch).
+
+Este módulo expone un servicio local que recibe grabaciones de audio y las
+analiza con el modelo BirdNET para identificar especies de aves.
 
 El paquete birdnet_analyzer 2.4.0 de PyPI ya no incluye el módulo server,
-así que este archivo implementa un servicio equivalente con bottle: recibe
+así que este archivo implementa un servicio equivalente con Bottle: recibe
 un WAV por multipart/form-data junto con un JSON "meta" y devuelve los
 resultados en el mismo formato del servidor original de BirdNET.
 
@@ -62,7 +65,14 @@ ARCHIVOS_MODELO = {
 
 
 def ensure_modelo_local():
-    """Descarga los archivos TFLite que falten sin depender de tuc.cloud."""
+    """Descarga y verifica los archivos del modelo BirdNET en la carpeta local.
+
+    Comprueba si existen los archivos TFLite/etiquetas definidos en
+    ``ARCHIVOS_MODELO`` dentro de la carpeta del modelo configurada por
+    ``birdnet_analyzer``. Si algún archivo falta o está vacío, lo descarga
+    desde el espejo de Hugging Face y lo guarda de forma segura usando un
+    archivo temporal ``.part`` antes de moverlo a su destino final.
+    """
     carpeta = os.path.dirname(cfg.BIRDNET_MODEL_PATH)
     os.makedirs(carpeta, exist_ok=True)
     for nombre, url in ARCHIVOS_MODELO.items():
@@ -86,7 +96,28 @@ def ensure_modelo_local():
 
 
 def preparar_configuracion(meta):
-    """Ajusta la configuración global de birdnet_analyzer según "meta"."""
+    """Configura ``birdnet_analyzer`` con los parámetros recibidos en ``meta``.
+
+    Antes de configurar, garantiza que el modelo exista localmente.
+
+    Args:
+        meta (dict): Metadatos de análisis enviados por el cliente. Claves
+            esperadas (todas opcionales):
+            - ``filename`` (str): nombre del archivo original.
+            - ``lat`` (float): latitud; -1 desactiva filtro por ubicación.
+            - ``lon`` (float): longitud; -1 desactiva filtro por ubicación.
+            - ``week`` (int): semana del año (1-48) o -1 para todo el año.
+            - ``sf_thresh`` (float): umbral del filtro de especies por ubicación.
+            - ``sensitivity`` (float): sensibilidad de la sigmoide.
+            - ``overlap`` (float): solapamiento entre fragmentos (0.0 a 2.9).
+            - ``pmode`` (str): modo de agregación usado luego en el análisis
+              (``avg`` o ``max``).
+            - ``num_results`` (int): cantidad máxima de resultados a devolver.
+            - ``min_conf`` (float): confianza mínima aceptada.
+            - ``slist`` (list[str]): etiquetas BirdNET permitidas; si se envía,
+              limita el análisis a esas especies.
+            - ``save`` (bool): indica si se debe conservar el audio recibido.
+    """
     ensure_modelo_local()
 
     # Modelo BirdNET V2.4 y sus etiquetas.
@@ -148,7 +179,21 @@ def preparar_configuracion(meta):
 
 
 def analizar_archivo(ruta, modo):
-    """Analiza el audio y devuelve la lista [(etiqueta, confianza), ...]."""
+    """Analiza un archivo de audio y devuelve las especies detectadas.
+
+    Recorre el audio en fragmentos con ``iterate_audio_chunks()``, acumula los
+    puntajes por etiqueta y luego consolida una confianza final por especie.
+
+    Args:
+        ruta (str): Ruta del archivo de audio a analizar.
+        modo (str): Estrategia de agregación de puntajes por fragmento.
+            ``"max"`` usa el máximo; cualquier otro valor usa promedio (``avg``).
+
+    Returns:
+        list[tuple[str, float]]: Lista de tuplas ``(etiqueta, confianza)``
+        ordenadas de mayor a menor confianza, filtradas por ``MIN_CONFIDENCE``
+        y por ``SPECIES_LIST`` cuando aplica.
+    """
     puntajes = {}
     for _, _, pred in iterate_audio_chunks(ruta):
         for etiqueta, puntaje in zip(cfg.LABELS, pred):
@@ -177,7 +222,14 @@ def analizar_archivo(ruta, modo):
 
 @aplicacion.get("/")
 def raiz():
-    """GET /: comprueba que el servidor BirdNET está activo."""
+    """Responde el estado básico del servidor BirdNET.
+
+    Endpoint:
+        GET /
+
+    Returns:
+        dict: Mensaje de estado y versión del modelo cargado/configurado.
+    """
     return {
         "msg": "Servidor BirdNET para BirdWatch activo",
         "modelo": cfg.MODEL_VERSION,
@@ -186,7 +238,20 @@ def raiz():
 
 @aplicacion.post("/analyze")
 def analizar():
-    """POST /analyze: recibe audio + meta, analiza con BirdNET y devuelve resultados."""
+    """Recibe un audio, ejecuta el análisis BirdNET y devuelve predicciones.
+
+    Endpoint:
+        POST /analyze
+
+    Form-data esperado:
+        - ``audio``: archivo de audio (WAV recomendado).
+        - ``meta``: JSON con parámetros de análisis (ver ``preparar_configuracion``).
+
+    Returns:
+        dict: Respuesta JSON con ``msg`` y ``results``.
+            - Éxito: ``{"msg": "success", "results": [[etiqueta, confianza], ...]}``
+            - Error: ``{"msg": "..."}`` con código HTTP 400/500 según el caso.
+    """
     subida = request.files.get("audio")
     if subida is None:
         request.response.status = 400
@@ -221,6 +286,7 @@ def analizar():
         return {"msg": f"No se pudo analizar el audio: {error}"}
     finally:
         if not (guardar and CARPETA_GUARDADO):
+            # Reintento corto para evitar fallos de borrado temporal en Windows.
             for _ in range(5):
                 try:
                     os.remove(ruta)
@@ -232,6 +298,17 @@ def analizar():
 
 
 def main():
+    """Punto de entrada del servidor HTTP de BirdNET.
+
+    Lee los argumentos de línea de comandos, configura la carpeta opcional de
+    guardado de audios y arranca la aplicación Bottle con ``run()``.
+
+    Argumentos CLI soportados:
+        --host: dirección de escucha (por defecto ``127.0.0.1``).
+        --port: puerto de escucha (por defecto ``8080``).
+        --spath: carpeta donde conservar grabaciones recibidas cuando
+            ``meta.save`` es verdadero.
+    """
     global CARPETA_GUARDADO
 
     analizador = argparse.ArgumentParser(description="Servidor BirdNET para BirdWatch")
