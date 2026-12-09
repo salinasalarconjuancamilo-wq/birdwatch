@@ -55,18 +55,30 @@ def _destino_seguro(request, por_defecto):
     return por_defecto
 
 
+def _filtro_texto(valor):
+    """Normaliza un filtro recibido por la URL.
+
+    PostgreSQL no admite el byte nulo (\\x00) en los textos, así que se
+    descarta antes de construir la consulta. De lo contrario un parámetro
+    manipulado (``?zona=%00``) provoca un error 500.
+    """
+    return (valor or "").replace("\x00", "").strip()
+
+
 def lista_avistamientos(request):
     """Listado público de avistamientos, con filtros por zona y especie."""
     avistamientos = _consulta_visible(request)
 
-    zona = request.GET.get("zona", "").strip()
-    especie = request.GET.get("especie", "").strip()
-    buscar = request.GET.get("q", "").strip()
+    zona = _filtro_texto(request.GET.get("zona"))
+    especie = _filtro_texto(request.GET.get("especie"))
+    buscar = _filtro_texto(request.GET.get("q"))
 
     if zona:
         avistamientos = avistamientos.filter(zona=zona)
-    if especie:
-        avistamientos = avistamientos.filter(ave_id=especie)
+    # Solo se filtra por especie cuando el valor es un identificador numérico;
+    # un valor como "?especie=abc" se ignora en lugar de romper la página.
+    if especie.isdigit():
+        avistamientos = avistamientos.filter(ave_id=int(especie))
     if buscar:
         avistamientos = avistamientos.filter(
             Q(ave__nombre_comun__icontains=buscar)
